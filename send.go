@@ -997,6 +997,9 @@ func getMediaTypeFromMessage(msg *waE2E.Message) string {
 		return "product"
 	case msg.InteractiveResponseMessage != nil:
 		return "native_flow_response"
+	case msg.GetProtocolMessage().GetType() == waE2E.ProtocolMessage_CHAT_THEME_SETTING:
+		// WA Android membuang tema tanpa type="media" + mediatype="chat_theme" (ChatThemeEnvelopeCheck)
+		return "chat_theme"
 	default:
 		return ""
 	}
