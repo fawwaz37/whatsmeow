@@ -54,6 +54,10 @@ type GroupInfo struct {
 
 	// Suspended indicates whether the group is currently paused/suspended.
 	Suspended bool
+
+	// LimitCompanionSharing indicates whether the group is a restricted chat, i.e. messages can only be
+	// sent and received on primary phones. Linked devices (including whatsmeow) are cut off while it's on.
+	LimitCompanionSharing bool
 }
 
 type GroupMembershipApprovalMode struct {

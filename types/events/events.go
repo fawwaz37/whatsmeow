@@ -703,6 +703,15 @@ type NewsletterLiveUpdate struct {
 	Messages []*types.NewsletterMessage
 }
 
+// GroupLimitCompanionSharing is emitted when the restricted chat setting of a group is turned on or off.
+//
+// See LimitCompanionSharing in types.GroupInfo for what the setting does.
+type GroupLimitCompanionSharing struct {
+	Mex     MexNotificationData
+	JID     types.JID
+	Enabled bool
+}
+
 type NotifyAccountReachoutTimelock struct {
 	Mex                 MexNotificationData `json:"-"`
 	EnforcementType     string              `json:"enforcement_type,omitempty"`

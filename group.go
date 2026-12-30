@@ -805,6 +805,8 @@ func (cli *Client) parseGroupNode(groupNode *waBinary.Node) (*types.GroupInfo, e
 			group.IsJoinApprovalRequired = groupJoin.AttrGetter().OptionalString("state") != "off"
 		case "suspended":
 			group.Suspended = true
+		case "limit_companion_sharing_enabled":
+			group.LimitCompanionSharing = true
 		default:
 			cli.Log.Debugf("Unknown element in group node %s: %s", group.JID.String(), &child)
 		}

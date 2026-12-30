@@ -441,6 +441,16 @@ type newsletterEvent struct {
 	NotifyAccountReachoutTimelock *events.NotifyAccountReachoutTimelock `json:"xwa2_notify_account_reachout_timelock"`
 	ScheduledMessagePost          *events.ScheduledMessagePost          `json:"xwa2_notify_scheduled_message_post"`
 	ScheduledMessageReveal        *events.ScheduledMessageReveal        `json:"xwa2_notify_scheduled_message_reveal"`
+	GroupPropChange               *groupPropChange                      `json:"xwa2_notify_group_on_prop_change"`
+}
+
+type groupPropChange struct {
+	Properties struct {
+		LimitSharing struct {
+			// null when only the other limit sharing setting changed
+			LimitCompanionSharingEnabled *bool `json:"limit_companion_sharing_enabled"`
+		} `json:"limit_sharing"`
+	} `json:"properties"`
 }
 
 func (cli *Client) handleMexNotification(ctx context.Context, node *waBinary.Node) (cancelled bool) {
@@ -494,6 +504,14 @@ func (cli *Client) handleMexNotification(ctx context.Context, node *waBinary.Nod
 			}
 			reveal.Mex = mnd
 			cancelled = cli.dispatchEvent(reveal) || cancelled
+		} else if change := wrapper.Data.GroupPropChange; change != nil {
+			if enabled := change.Properties.LimitSharing.LimitCompanionSharingEnabled; enabled != nil {
+				cancelled = cli.dispatchEvent(&events.GroupLimitCompanionSharing{
+					Mex:     mnd,
+					JID:     node.AttrGetter().JID("from"),
+					Enabled: *enabled,
+				}) || cancelled
+			}
 		}
 	}
 	return
