@@ -43,13 +43,17 @@ type recentMessageKey struct {
 type RecentMessage struct {
 	wa *waE2E.Message
 	fb *waMsgApplication.MessageApplication
+
+	// Additional nodes of the original send (e.g. <biz>): without them recipients silently drop
+	// resent button and list messages.
+	nodes []waBinary.Node
 }
 
 func (rm RecentMessage) IsEmpty() bool {
 	return rm.wa == nil && rm.fb == nil
 }
 
-func (cli *Client) addRecentMessage(ctx context.Context, to types.JID, id types.MessageID, wa *waE2E.Message, fb *waMsgApplication.MessageApplication) error {
+func (cli *Client) addRecentMessage(ctx context.Context, to types.JID, id types.MessageID, wa *waE2E.Message, fb *waMsgApplication.MessageApplication, nodes ...waBinary.Node) error {
 	if cli.UseRetryMessageStore {
 		var buf []byte
 		var format string
@@ -82,7 +86,7 @@ func (cli *Client) addRecentMessage(ctx context.Context, to types.JID, id types.
 	if cli.recentMessagesList[cli.recentMessagesPtr].ID != "" {
 		delete(cli.recentMessagesMap, cli.recentMessagesList[cli.recentMessagesPtr])
 	}
-	cli.recentMessagesMap[key] = RecentMessage{wa: wa, fb: fb}
+	cli.recentMessagesMap[key] = RecentMessage{wa: wa, fb: fb, nodes: nodes}
 	cli.recentMessagesList[cli.recentMessagesPtr] = key
 	cli.recentMessagesPtr++
 	if cli.recentMessagesPtr >= len(cli.recentMessagesList) {
@@ -386,7 +390,7 @@ func (cli *Client) handleRetryReceipt(ctx context.Context, receipt *events.Recei
 	var content []waBinary.Node
 	if msg.wa != nil {
 		content = cli.getMessageContent(
-			*encrypted, msg.wa, attrs, includeDeviceIdentity, nodeExtraParams{},
+			*encrypted, msg.wa, attrs, includeDeviceIdentity, nodeExtraParams{additionalNodes: &msg.nodes},
 		)
 	} else {
 		content = []waBinary.Node{
